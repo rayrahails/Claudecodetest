@@ -102,8 +102,7 @@ function menuManageTriggers() {
 }
 
 /**
- * Sets up the backing Google Sheet for price tracking data.
- * Creates a new spreadsheet or links to an existing one.
+ * Sets up the backing Google Sheet for price tracking data (menu version with UI dialogs).
  */
 function setupTrackingSheet() {
   const ui = DocumentApp.getUi();
@@ -127,18 +126,7 @@ function setupTrackingSheet() {
     }
   }
 
-  // Create a new spreadsheet
-  const docName = DocumentApp.getActiveDocument().getName();
-  const ss = SpreadsheetApp.create('Price Tracker - ' + docName);
-
-  // Store the spreadsheet ID
-  props.setProperty(PROP_SHEET_ID, ss.getId());
-
-  // Initialize sheets with headers
-  initializeSheets(ss);
-
-  // Seed default competitors into the Competitors sheet
-  seedDefaultCompetitors(ss);
+  const ss = createTrackingSheet_();
 
   ui.alert(
     'Setup Complete',
@@ -147,6 +135,42 @@ function setupTrackingSheet() {
     'Use "Fetch Prices Now" to start tracking.',
     ui.ButtonSet.OK
   );
+}
+
+/**
+ * Sets up the backing Google Sheet (non-interactive version for sidebar calls).
+ * Returns a status object instead of showing UI dialogs.
+ */
+function setupTrackingSheetSilent() {
+  const props = PropertiesService.getUserProperties();
+  const existingId = props.getProperty(PROP_SHEET_ID);
+
+  if (existingId) {
+    try {
+      const existing = SpreadsheetApp.openById(existingId);
+      return { success: true, message: 'Tracking sheet already configured: "' + existing.getName() + '"' };
+    } catch (e) {
+      // Sheet was deleted or inaccessible, create a new one
+    }
+  }
+
+  const ss = createTrackingSheet_();
+  return { success: true, message: 'Tracking spreadsheet created: "' + ss.getName() + '"' };
+}
+
+/**
+ * Internal: creates the spreadsheet, initializes sheets, seeds competitors.
+ */
+function createTrackingSheet_() {
+  const props = PropertiesService.getUserProperties();
+  const docName = DocumentApp.getActiveDocument().getName();
+  const ss = SpreadsheetApp.create('Price Tracker - ' + docName);
+
+  props.setProperty(PROP_SHEET_ID, ss.getId());
+  initializeSheets(ss);
+  seedDefaultCompetitors(ss);
+
+  return ss;
 }
 
 /**

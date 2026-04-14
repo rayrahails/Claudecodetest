@@ -76,9 +76,9 @@ const DEFAULT_COMPETITORS = [
     category: 'national',
     baseUrl: 'https://www.harryanddavid.com',
     productUrls: [
-      'https://www.harryanddavid.com/h/gift-baskets/premium-gift-baskets',
-      'https://www.harryanddavid.com/h/gift-baskets/fruit-gift-baskets',
-      'https://www.harryanddavid.com/h/gift-baskets/wine-gift-baskets'
+      'https://www.harryanddavid.com/h/gift-baskets/deluxe-favorites-gift-basket',
+      'https://www.harryanddavid.com/h/gift-baskets/classic-favorites-gift-basket',
+      'https://www.harryanddavid.com/h/fruit-gifts/premium-pears-fruit-gift'
     ],
     cssSelectors: {
       priceClass: '.price-sales',
