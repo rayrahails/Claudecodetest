@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f5f5f5;
+      padding: 12px;
+    }
+
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-stat {
+      flex: 1;
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .summary-stat .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1565C0;
+    }
+    .summary-stat .label {
+      font-size: 10px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      flex: 1;
+      padding: 8px 6px;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: #1565C0;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #0D47A1; }
+    .btn-secondary {
+      background: #E3F2FD;
+      color: #1565C0;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #BBDEFB; }
+    .btn-toggle {
+      background: #E8F5E9;
+      color: #2E7D32;
+    }
+    .btn-toggle:hover:not(:disabled) { background: #C8E6C9; }
+    .btn-toggle.active {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+    .btn-toggle.active:hover:not(:disabled) { background: #FFCDD2; }
+
+    /* Last Fetch */
+    .last-fetch {
+      text-align: center;
+      font-size: 10px;
+      color: #999;
+      margin-bottom: 12px;
+    }
+    .trigger-badge {
+      display: inline-block;
+      background: #C8E6C9;
+      color: #2E7D32;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .trigger-badge.inactive {
+      background: #FFCDD2;
+      color: #C62828;
+    }
+
+    /* Competitor Cards */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1565C0;
+    }
+    .category-badge {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .category-badge.national {
+      background: #E8EAF6;
+      color: #3949AB;
+    }
+    .category-badge.local {
+      background: #FFF3E0;
+      color: #E65100;
+    }
+
+    /* Product Rows */
+    .product-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .product-row:last-child { border-bottom: none; }
+    .product-name {
+      font-size: 12px;
+      color: #555;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+    .product-price {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .price-change {
+      font-size: 10px;
+      font-weight: 600;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+    .price-up { color: #C62828; }
+    .price-down { color: #2E7D32; }
+    .price-same { color: #999; }
+
+    .no-data {
+      font-size: 11px;
+      color: #999;
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    /* Loading / Error */
+    .loading {
+      text-align: center;
+      padding: 40px 0;
+      color: #999;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #E3F2FD;
+      border-top-color: #1565C0;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      background: #FFEBEE;
+      color: #C62828;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Setup prompt */
+    .setup-prompt {
+      text-align: center;
+      padding: 30px 10px;
+    }
+    .setup-prompt p {
+      margin-bottom: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    Loading dashboard...
+  </div>
+  <div id="content" style="display: none;"></div>
+
+  <script>
+    var loadingEl = document.getElementById('loading');
+    var contentEl = document.getElementById('content');
+    var currentTriggersActive = false;
+
+    loadData();
+
+    function loadData() {
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(renderDashboard)
+        .withFailureHandler(handleError)
+        .getSidebarData();
+    }
+
+    function renderDashboard(data) {
+      showLoading(false);
+
+      if (data.error && data.error.indexOf('not configured') > -1) {
+        contentEl.innerHTML = renderSetupPrompt();
+        return;
+      }
+
+      currentTriggersActive = data.triggersActive;
+      var html = '';
+
+      if (data.error) {
+        html += '<div class="error-msg">' + esc(data.error) + '</div>';
+      }
+
+      // Summary bar
+      html += '<div class="summary-bar">';
+      html += '<div class="summary-stat"><div class="value">' + data.totalCompetitors + '</div><div class="label">Tracked</div></div>';
+      html += '<div class="summary-stat"><div class="value">' + data.totalChanges + '</div><div class="label">Changes</div></div>';
+      html += '</div>';
+
+      // Last fetch + trigger status
+      html += '<div class="last-fetch">Last fetch: ' + esc(data.lastFetch);
+      if (data.triggersActive) {
+        html += ' <span class="trigger-badge">Auto</span>';
+      } else {
+        html += ' <span class="trigger-badge inactive">Manual</span>';
+      }
+      html += '</div>';
+
+      // Action buttons
+      html += '<div class="actions">';
+      html += '<button class="btn btn-primary" onclick="fetchNow(this)">Fetch Now</button>';
+      html += '<button class="btn btn-secondary" onclick="insertTable(this)">Insert Table</button>';
+      html += '</div>';
+
+      // Trigger toggle button
+      if (data.triggersActive) {
+        html += '<div class="actions">';
+        html += '<button class="btn btn-toggle active" onclick="toggleTriggerBtn(this)">Disable Auto-Fetch</button>';
+        html += '</div>';
+      } else {
+        html += '<div class="actions">';
+        html += '<button class="btn btn-toggle" onclick="toggleTriggerBtn(this)">Enable Auto-Fetch (4h)</button>';
+        html += '</div>';
+      }
+
+      // Competitor cards
+      if (data.competitors && data.competitors.length > 0) {
+        for (var i = 0; i < data.competitors.length; i++) {
+          html += renderCard(data.competitors[i]);
+        }
+      } else {
+        html += '<div class="card"><div class="no-data">No competitor data yet. Click "Fetch Now" to start tracking.</div></div>';
+      }
+
+      contentEl.innerHTML = html;
+    }
+
+    function renderCard(comp) {
+      var html = '<div class="card">';
+      html += '<div class="card-header">';
+      html += '<span class="card-title">' + esc(comp.name) + '</span>';
+      html += '<span class="category-badge ' + comp.category + '">' + comp.category + '</span>';
+      html += '</div>';
+
+      if (comp.products && comp.products.length > 0) {
+        for (var j = 0; j < comp.products.length; j++) {
+          var p = comp.products[j];
+          html += '<div class="product-row">';
+          html += '<span class="product-name">' + esc(p.name || 'Unknown') + '</span>';
+          html += '<span class="product-price">' + formatPrice(p.price) + '</span>';
+          html += renderChangeIndicator(p.priceChange, p.changePercent);
+          html += '</div>';
+        }
+      } else {
+        html += '<div class="no-data">No price data yet</div>';
+      }
+
+      html += '</div>';
+      return html;
+    }
+
+    function renderChangeIndicator(change, percent) {
+      if (!change || change === 0) {
+        return '<span class="price-change price-same">-</span>';
+      }
+      var cls = change > 0 ? 'price-up' : 'price-down';
+      var arrow = change > 0 ? '\u25B2' : '\u25BC';
+      var pct = Math.abs(percent * 100).toFixed(1);
+      return '<span class="price-change ' + cls + '">' + arrow + ' ' + pct + '%</span>';
+    }
+
+    function renderSetupPrompt() {
+      return '<div class="setup-prompt">' +
+        '<p>Welcome to Competitor Price Tracker!</p>' +
+        '<p>Set up your tracking spreadsheet to get started.</p>' +
+        '<button class="btn btn-primary" onclick="runSetup(this)" style="width: 100%;">Setup Tracking Sheet</button>' +
+        '</div>';
+    }
+
+    function fetchNow(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      google.script.run
+        .withSuccessHandler(function() {
+          btn.textContent = 'Done!';
+          setTimeout(loadData, 500);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Fetch Now';
+          handleError(err);
+        })
+        .fetchAllCompetitorPrices();
+    }
+
+    function insertTable(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Inserting...';
+      google.script.run
+        .withSuccessHandler(function() {
+          btn.disabled = false;
+          btn.textContent = 'Insert Table';
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Insert Table';
+          handleError(err);
+        })
+        .insertPriceTable();
+    }
+
+    function toggleTriggerBtn(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          loadData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = currentTriggersActive ? 'Disable Auto-Fetch' : 'Enable Auto-Fetch (4h)';
+          handleError(err);
+        })
+        .toggleTrigger();
+    }
+
+    function runSetup(btn) {
+      btn.disabled = true;
+      btn.textContent = 'Setting up...';
+      google.script.run
+        .withSuccessHandler(function() {
+          loadData();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Setup Tracking Sheet';
+          handleError(err);
+        })
+        .setupTrackingSheetSilent();
+    }
+
+    function handleError(err) {
+      showLoading(false);
+      var msg = err.message || String(err);
+      var errorHtml = '<div class="error-msg">' + esc(msg) + '</div>';
+      contentEl.innerHTML = errorHtml + contentEl.innerHTML;
+    }
+
+    function showLoading(show) {
+      loadingEl.style.display = show ? 'block' : 'none';
+      contentEl.style.display = show ? 'none' : 'block';
+    }
+
+    function formatPrice(amount) {
+      if (amount === null || amount === undefined || isNaN(amount)) return 'N/A';
+      return '$' + Number(amount).toFixed(2);
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
